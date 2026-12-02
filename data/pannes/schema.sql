@@ -1,3 +1,4 @@
+-- Historique : remplacé par api/migrations/010_agent_ia_tables.sql, ne plus exécuter
 -- Base de connaissance pannes automobiles pour le RAG de l'Agent IA (pgvector).
 -- Semaine 4 du stage. A executer sur la base AUTO+ (voir DATABASE_URL dans api/.env).
 

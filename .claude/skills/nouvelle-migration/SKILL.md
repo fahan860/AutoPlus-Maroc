@@ -4,7 +4,7 @@ description: Créer une migration de base de données AUTO+ (nouvelle table, col
 ---
 # Nouvelle migration
 
-1. Liste `api/migrations/` et prends le numéro suivant sur 3 chiffres (après `009_…` vient `010_…`). Nom : `NNN_verbe_objet.sql` en snake_case, ex. `010_add_funnel_events.sql`.
+1. Liste `api/migrations/` et prends le numéro suivant sur 3 chiffres (après `010_…` vient `011_…`). Nom : `NNN_verbe_objet.sql` en snake_case, ex. `011_add_funnel_events.sql`.
 2. Ne modifie jamais une migration existante, même pour corriger une faute : crée-en une nouvelle.
 3. Écris du SQL idempotent :
    - `CREATE TABLE IF NOT EXISTS`, `CREATE INDEX IF NOT EXISTS`

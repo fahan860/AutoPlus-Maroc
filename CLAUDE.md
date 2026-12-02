@@ -17,7 +17,7 @@ décembre 2026. Pilote limité à Casablanca : les 123 garages en base y sont to
 | Dossier | Rôle | Stack |
 |---|---|---|
 | `api/` | API REST (port 3000) | Node.js + Express, PostgreSQL 16 (PostGIS + pgvector), Redis, JWT, zod |
-| `api/migrations/` | Schéma BDD, `001` → `009`, SQL idempotent | — |
+| `api/migrations/` | Schéma BDD, `001` → `010`, SQL idempotent | — |
 | `ml/` | Service ML FastAPI (port 8000, appelé uniquement par l'API) | Python, XGBoost, multilingual-e5-large, MLflow, Optuna |
 | `ml/src/model_a` | Prix d'un véhicule d'occasion | XGBoost |
 | `ml/src/model_b` | Recommandation de garages | e5-large + score spécialité/distance/note |
@@ -49,7 +49,7 @@ cd mobile; npx expo start                                                       
 ## Règles de travail
 
 - Une tâche = une branche = une Pull Request. Proposer un plan avant de coder une tâche non triviale.
-- Toute modification de schéma = nouvelle migration numérotée (`010_...sql`), idempotente. Ne jamais modifier une migration existante.
+- Toute modification de schéma = nouvelle migration numérotée (`011_...sql`), idempotente. Ne jamais modifier une migration existante.
 - Après un changement côté ML, lancer les tests du service ; ne pas annoncer un résultat non mesuré.
 - Données personnelles (téléphone, e-mail) chiffrées en AES-256-GCM (`api/src/crypto.js`) : ne jamais les stocker ni les logger en clair.
 - Ne jamais lire, afficher ni committer `.env` ou `api/.env` (clés Groq/Mistral, JWT, SMTP). Utiliser `.env.example`.
@@ -61,7 +61,6 @@ cd mobile; npx expo start                                                       
 
 - `relation "users" does not exist` → migrations non appliquées (vérifier `MIGRATE_ON_START`).
 - `base deja migree a la main` (API en boucle) → `--baseline` une fois (voir Commandes) ; si la base est incomplète : README, section Migrations.
-- Les tables de l'agent IA (`base_pannes`, `kb_documents`, `kb_chunks`) ne sont pas dans les migrations : `activer-ia.ps1`.
 - `extension "vector" is not available` → `docker compose up -d --build db`.
 - Le premier démarrage de `ml-api` télécharge e5-large (~2,2 Go, jusqu'à 5 min).
 - Vérification d'e-mail désactivée (`EMAIL_VERIFICATION_ENABLED=false`) tant que le SMTP n'est pas configuré.

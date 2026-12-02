@@ -2,7 +2,8 @@
 Semaine 4 du stage — telecharge et importe les codes OBD-II (DTC) depuis
 mytrile/obd-trouble-codes (licence MIT, ~3071 codes), categorise
 categorie_probable par mots-cles, upsert dans codes_obd. A executer apres
-codes_obd_schema.sql (et apres schema.sql, pour la FK panne_code_lie).
+codes_obd_schema.sql. Pour la FK panne_code_lie (base_pannes),
+les tables viennent de la migration 010 (api/migrations/010_agent_ia_tables.sql).
 
 Usage : python data/pannes/import_codes_obd.py
 Necessite DATABASE_URL dans l'environnement (voir api/.env).

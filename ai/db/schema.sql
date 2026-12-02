@@ -1,3 +1,4 @@
+-- Historique : remplacé par api/migrations/010_agent_ia_tables.sql, ne plus exécuter
 -- Schema pgvector de la Knowledge Base Agent IA (voir ai/docs/KB_SCHEMA.md,
 -- Phase 1 et Phase 4 du plan V1). Reprend exactement les champs documentes
 -- dans KB_SCHEMA.md. Independant de data/pannes/base_pannes (Semaine 4

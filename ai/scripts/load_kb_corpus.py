@@ -1,6 +1,7 @@
 """
 Charge ai/data/processed/kb_corpus_v1.csv dans kb_documents + kb_chunks
-(Phase 3 : chunking, Phase 5 : embeddings). A executer apres ai/db/schema.sql.
+(Phase 3 : chunking, Phase 5 : embeddings) ;
+les tables viennent de la migration 010 (api/migrations/010_agent_ia_tables.sql).
 
 Pour ce corpus V1 (entrees courtes et deja atomiques), le chunking se limite
 a construire un chunk unique par document a partir de explication +
