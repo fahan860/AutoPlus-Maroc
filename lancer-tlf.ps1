@@ -45,13 +45,32 @@ for ($i = 0; $i -lt 60; $i++) {
 }
 if (-not $ok) { Fail "PostgreSQL ne repond pas. Voir : docker compose logs db" }
 
-# 5. Migrations (toutes idempotentes : on peut les rejouer sans risque)
+# 5. Migrations : runner api/src/db/migrate.js (table de suivi schema_migrations).
+# Base neuve : runner normal (l'API l'a deja lance a son demarrage, le relancer est sans effet).
+# Base migree a la main avant le runner (tables presentes, rien d'enregistre) : 001..009 sont
+# enregistrees une fois sans etre rejouees (--baseline), car 006 modifie des donnees.
 Step "Application des migrations"
-Get-ChildItem api\migrations\*.sql | Sort-Object Name | ForEach-Object {
-  Write-Host "  - $($_.Name)"
-  Get-Content $_.FullName -Raw | docker exec -i autoplus-db psql -q -U autoplus -d autoplus -v ON_ERROR_STOP=1 | Out-Null
-  if ($LASTEXITCODE -ne 0) { Fail "Migration $($_.Name) en erreur." }
+function Sql([string]$q) {
+  $r = docker exec autoplus-db psql -tA -U autoplus -d autoplus -c $q
+  if ($LASTEXITCODE -ne 0) { Fail "Lecture de la base impossible (psql). Voir : docker compose logs db" }
+  return "$r".Trim()
 }
+$legacy = $false
+if ((Sql "SELECT to_regclass('public.garages') IS NOT NULL") -eq 't') {
+  $legacy = $true
+  if ((Sql "SELECT to_regclass('public.schema_migrations') IS NOT NULL") -eq 't') {
+    $legacy = ([int](Sql "SELECT count(*) FROM schema_migrations")) -eq 0
+  }
+}
+if ($legacy) {
+  # Garde-fou dans migrate.js : un element temoin par migration 001..009, refus s'il en manque un.
+  Write-Host "  Base migree a la main : enregistrement de 001..009 (baseline)"
+  docker compose run --rm --no-deps api node src/db/migrate.js --baseline 009_agent_conversations.sql
+  if ($LASTEXITCODE -ne 0) { Fail "Baseline refusee : voir le message [migrate] ci-dessus et le README, section Migrations." }
+}
+docker compose run --rm --no-deps api node src/db/migrate.js
+if ($LASTEXITCODE -ne 0) { Fail "Migration en erreur. Voir le message [migrate] ci-dessus." }
+docker compose restart api | Out-Null
 
 # 6. Garages (UPSERT : relancer ne cree pas de doublons)
 Step "Import des garages"

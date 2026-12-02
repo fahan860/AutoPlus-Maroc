@@ -20,6 +20,10 @@
  *
  * Le script fait un UPSERT sur `lien_fiche` : relancer l'import avec un CSV
  * plus recent met a jour les lignes existantes au lieu de les dupliquer.
+ *
+ * La note du CSV est aussi copiee dans note_externe / nb_avis_externe : sur une base neuve, la
+ * migration 008 passe avant l'import et ne peut pas le faire. Sans cette copie, le premier avis
+ * laisse dans l'app effacerait la note importee (voir recomputeGarageNote, routes/reviews.js).
  */
 
 require('dotenv').config();
@@ -90,8 +94,8 @@ async function main() {
     if (hasGeom) params.push(lat, lon);
 
     const result = await pool.query(
-      `INSERT INTO garages (nom, categorie, adresse, ville, telephone, note, nb_avis, lien_fiche, source, a_completer, geom, scraped_at)
-       VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, ${geomExpr}, now())
+      `INSERT INTO garages (nom, categorie, adresse, ville, telephone, note, nb_avis, lien_fiche, source, a_completer, geom, scraped_at, note_externe, nb_avis_externe)
+       VALUES ($1, $2, $3, $4, $5, $6::numeric, $7::int, $8, $9, $10, ${geomExpr}, now(), $6::numeric, CASE WHEN $6::numeric IS NULL THEN 0 ELSE $7::int END)
        ON CONFLICT (lien_fiche) DO UPDATE SET
          nom = EXCLUDED.nom,
          categorie = EXCLUDED.categorie,
@@ -100,6 +104,8 @@ async function main() {
          telephone = EXCLUDED.telephone,
          note = EXCLUDED.note,
          nb_avis = EXCLUDED.nb_avis,
+         note_externe = EXCLUDED.note_externe,
+         nb_avis_externe = EXCLUDED.nb_avis_externe,
          source = EXCLUDED.source,
          a_completer = EXCLUDED.a_completer,
          geom = COALESCE(EXCLUDED.geom, garages.geom),

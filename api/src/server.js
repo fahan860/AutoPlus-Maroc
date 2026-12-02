@@ -1,6 +1,7 @@
 require('dotenv').config();
 const express = require('express');
 const { pool } = require('./db');
+const { migrate, messageErreur } = require('./db/migrate');
 const garagesRouter = require('./routes/garages');
 const usersRouter = require('./routes/users');
 const vehiclesRouter = require('./routes/vehicles');
@@ -31,6 +32,20 @@ app.use('/admin', adminRouter);
 app.use('/agent', agentRouter);
 
 const port = process.env.PORT || 3000;
-app.listen(port, () => {
-  console.log(`AutoPlus API listening on port ${port}`);
+
+// Migrations automatiques avant d'ouvrir le port (MIGRATE_ON_START=false pour les desactiver).
+// Si une migration echoue, l'API ne demarre pas : mieux vaut un conteneur en erreur qu'une
+// API qui tourne sur un schema incomplet.
+async function start() {
+  if (process.env.MIGRATE_ON_START !== 'false') {
+    await migrate(pool);
+  }
+  app.listen(port, () => {
+    console.log(`AutoPlus API listening on port ${port}`);
+  });
+}
+
+start().catch((err) => {
+  console.error(`[migrate] ERREUR, demarrage annule : ${messageErreur(err)}`);
+  process.exit(1);
 });
