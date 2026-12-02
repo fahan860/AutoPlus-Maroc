@@ -37,9 +37,9 @@ docker compose up -d --build --renew-anon-volumes api   # après ajout d'une dé
 powershell -ExecutionPolicy Bypass -File .\lancer-tlf.ps1  # tout le premier lancement (Windows)
 powershell -ExecutionPolicy Bypass -File .\activer-ia.ps1  # données de l'agent IA + embeddings
 
-# Migrations (non automatiques, idempotentes) :
-Get-ChildItem api\migrations\*.sql | Sort-Object Name | ForEach-Object {
-  Get-Content $_.FullName -Raw | docker exec -i autoplus-db psql -q -U autoplus -d autoplus }
+# Migrations (automatiques au démarrage de l'API, suivi dans schema_migrations) :
+docker compose run --rm --no-deps api node src/db/migrate.js                                        # à la main
+docker compose run --rm --no-deps api node src/db/migrate.js --baseline 009_agent_conversations.sql # base migrée à la main : une seule fois
 
 cd api; node scripts/import_garages_csv.js ../data/scraping/garages_clean.csv   # import garages
 cd ml\service; ..\venv\Scripts\python -m pytest tests -q                        # 37 tests ML
@@ -59,7 +59,9 @@ cd mobile; npx expo start                                                       
 
 ## Pièges connus
 
-- `relation "users" does not exist` → migrations non appliquées.
+- `relation "users" does not exist` → migrations non appliquées (vérifier `MIGRATE_ON_START`).
+- `base deja migree a la main` (API en boucle) → vérifier que 001 à 009 sont appliquées, puis `--baseline` une fois (voir Commandes).
+- Les tables de l'agent IA (`base_pannes`, `kb_documents`, `kb_chunks`) ne sont pas dans les migrations : `activer-ia.ps1`.
 - `extension "vector" is not available` → `docker compose up -d --build db`.
 - Le premier démarrage de `ml-api` télécharge e5-large (~2,2 Go, jusqu'à 5 min).
 - Vérification d'e-mail désactivée (`EMAIL_VERIFICATION_ENABLED=false`) tant que le SMTP n'est pas configuré.

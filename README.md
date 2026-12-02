@@ -159,7 +159,7 @@ powershell -ExecutionPolicy Bypass -File .\lancer-tlf.ps1
 ```
 
 1. `git pull`, puis `docker compose up -d --build` (base PostGIS + **pgvector**, voir `db/Dockerfile`)
-2. Migrations `api/migrations/*.sql` (toutes idempotentes)
+2. Migrations `api/migrations/*.sql` (runner `api/src/db/migrate.js`, voir « Migrations »)
 3. Import des garages (`data/scraping/garages_clean.csv`)
 4. `activer-ia.ps1` : tables `base_pannes` / `kb_documents` / `kb_chunks`, embeddings des pannes,
    spécialités des garages, corpus de la Knowledge Base (exécutés dans le conteneur `ml-api`,
@@ -177,14 +177,29 @@ copy .env.example .env
 docker compose up -d --build
 ```
 
-Les migrations ne sont **pas** appliquées automatiquement : à faire une fois (puis après chaque
-nouvelle migration ; elles sont idempotentes, on peut toutes les rejouer) :
+#### Migrations
+
+L'API applique les migrations manquantes à chaque démarrage, puis les note dans la table
+`schema_migrations`. Si une migration échoue, l'API ne démarre pas. Pour désactiver :
+`MIGRATE_ON_START=false` dans `.env`.
 
 ```powershell
-Get-ChildItem api\migrations\*.sql | Sort-Object Name | ForEach-Object {
-  Get-Content $_.FullName -Raw | docker exec -i autoplus-db psql -q -U autoplus -d autoplus
-}
+# Lancer les migrations à la main (0 appliquée si tout est à jour)
+docker compose run --rm --no-deps api node src/db/migrate.js
 ```
+
+**Base migrée à la main avant ce système** : l'API refuse de démarrer (« base deja migree a la main »).
+Il faut noter une fois les migrations déjà faites, sans les rejouer (006 modifie des données) :
+
+```powershell
+docker compose run --rm --no-deps api node src/db/migrate.js --baseline 009_agent_conversations.sql
+docker compose restart api
+```
+
+À faire seulement si 001 à 009 sont toutes appliquées : une migration notée à tort ne sera jamais
+exécutée. `lancer-tlf.ps1` contrôle un élément témoin de 003, 005, 007, 008 et 009 avant de le faire.
+
+Les tables de l'agent IA ne sont pas dans les migrations : c'est `activer-ia.ps1` qui les crée.
 
 Importer les garages (sinon l'écran Garages est vide) :
 
@@ -298,7 +313,8 @@ moins de 30 km et affiche la liste complète, et la carte cadre automatiquement 
 | Symptôme | Cause / solution |
 |---|---|
 | API en boucle `Cannot find module ...` | `docker compose up -d --build --renew-anon-volumes api` |
-| `relation "users" does not exist` (logs api) | Migrations non appliquées (voir section 1) |
+| `relation "users" does not exist` (logs api) | Migrations non appliquées : vérifier `MIGRATE_ON_START` (voir « Migrations ») |
+| `base deja migree a la main` (logs api, API en boucle) | Faire la baseline une fois (voir « Migrations ») |
 | « Service de recommandation indisponible » | Données IA absentes : `activer-ia.ps1` ; vérifier http://localhost:8000/health |
 | « L'assistant est momentanément indisponible » | Pas de clé Groq dans `api/.env` → `activer-ia.ps1`, ou quota Groq dépassé |
 | `extension "vector" is not available` | Base lancée avec l'ancienne image : `docker compose up -d --build db` |

@@ -45,13 +45,41 @@ for ($i = 0; $i -lt 60; $i++) {
 }
 if (-not $ok) { Fail "PostgreSQL ne repond pas. Voir : docker compose logs db" }
 
-# 5. Migrations (toutes idempotentes : on peut les rejouer sans risque)
+# 5. Migrations : runner api/src/db/migrate.js (table de suivi schema_migrations).
+# Base neuve : runner normal (l'API l'a deja lance a son demarrage, le relancer est sans effet).
+# Base migree a la main avant le runner (tables presentes, rien d'enregistre) : 001..009 sont
+# enregistrees une fois sans etre rejouees (--baseline), car 006 modifie des donnees.
 Step "Application des migrations"
-Get-ChildItem api\migrations\*.sql | Sort-Object Name | ForEach-Object {
-  Write-Host "  - $($_.Name)"
-  Get-Content $_.FullName -Raw | docker exec -i autoplus-db psql -q -U autoplus -d autoplus -v ON_ERROR_STOP=1 | Out-Null
-  if ($LASTEXITCODE -ne 0) { Fail "Migration $($_.Name) en erreur." }
+function Sql([string]$q) { (docker exec autoplus-db psql -tA -U autoplus -d autoplus -c $q).Trim() }
+$legacy = $false
+if ((Sql "SELECT to_regclass('public.garages') IS NOT NULL") -eq 't') {
+  $legacy = $true
+  if ((Sql "SELECT to_regclass('public.schema_migrations') IS NOT NULL") -eq 't') {
+    $legacy = ([int](Sql "SELECT count(*) FROM schema_migrations")) -eq 0
+  }
 }
+if ($legacy) {
+  # Garde-fou : un element temoin par migration ; s'il en manque un, la base est incomplete.
+  $col = "SELECT EXISTS (SELECT 1 FROM information_schema.columns WHERE table_schema='public' AND table_name='{0}' AND column_name='{1}')"
+  $temoins = [ordered]@{
+    '003_add_role_workflow.sql'     = $col -f 'users', 'garage_statut'
+    '005_encrypt_pii.sql'           = $col -f 'users', 'email_hash'
+    '007_garage_specialites.sql'    = $col -f 'garages', 'specialites'
+    '008_moderation_avis.sql'       = $col -f 'reviews', 'moderation_statut'
+    '009_agent_conversations.sql'   = "SELECT to_regclass('public.agent_conversations') IS NOT NULL"
+  }
+  foreach ($m in $temoins.Keys) {
+    if ((Sql $temoins[$m]) -ne 't') {
+      Fail "Base migree a la main mais incomplete : $m n'est pas appliquee. L'appliquer, puis relancer."
+    }
+  }
+  Write-Host "  Base migree a la main : enregistrement de 001..009 (baseline)"
+  docker compose run --rm --no-deps api node src/db/migrate.js --baseline 009_agent_conversations.sql
+  if ($LASTEXITCODE -ne 0) { Fail "Baseline des migrations en erreur." }
+}
+docker compose run --rm --no-deps api node src/db/migrate.js
+if ($LASTEXITCODE -ne 0) { Fail "Migration en erreur. Voir le message [migrate] ci-dessus." }
+docker compose restart api | Out-Null
 
 # 6. Garages (UPSERT : relancer ne cree pas de doublons)
 Step "Import des garages"
