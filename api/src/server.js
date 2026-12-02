@@ -1,7 +1,7 @@
 require('dotenv').config();
 const express = require('express');
 const { pool } = require('./db');
-const { migrate } = require('./db/migrate');
+const { migrate, messageErreur } = require('./db/migrate');
 const garagesRouter = require('./routes/garages');
 const usersRouter = require('./routes/users');
 const vehiclesRouter = require('./routes/vehicles');
@@ -46,6 +46,6 @@ async function start() {
 }
 
 start().catch((err) => {
-  console.error(`[migrate] ERREUR, demarrage annule : ${err.message}`);
+  console.error(`[migrate] ERREUR, demarrage annule : ${messageErreur(err)}`);
   process.exit(1);
 });

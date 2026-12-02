@@ -196,8 +196,11 @@ docker compose run --rm --no-deps api node src/db/migrate.js --baseline 009_agen
 docker compose restart api
 ```
 
-À faire seulement si 001 à 009 sont toutes appliquées : une migration notée à tort ne sera jamais
-exécutée. `lancer-tlf.ps1` contrôle un élément témoin de 003, 005, 007, 008 et 009 avant de le faire.
+La commande vérifie d'abord **un élément témoin par migration** (une table ou une colonne), **pas tout
+le schéma**. En cas de doute, comparer avec une base neuve avant de la lancer. Elle n'accepte que
+`009_agent_conversations.sql` et refuse une base vide (le runner normal suffit).
+
+**Base incomplète** : la commande nomme les migrations manquantes et n'enregistre rien. Ne rien ajouter à la main sans relire ces fichiers : 006 et 008 modifient aussi des données. Sauvegarder la base, puis demander à la responsable du projet.
 
 Les tables de l'agent IA ne sont pas dans les migrations : c'est `activer-ia.ps1` qui les crée.
 

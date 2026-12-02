@@ -60,7 +60,7 @@ cd mobile; npx expo start                                                       
 ## Pièges connus
 
 - `relation "users" does not exist` → migrations non appliquées (vérifier `MIGRATE_ON_START`).
-- `base deja migree a la main` (API en boucle) → vérifier que 001 à 009 sont appliquées, puis `--baseline` une fois (voir Commandes).
+- `base deja migree a la main` (API en boucle) → `--baseline` une fois (voir Commandes) ; si la base est incomplète : README, section Migrations.
 - Les tables de l'agent IA (`base_pannes`, `kb_documents`, `kb_chunks`) ne sont pas dans les migrations : `activer-ia.ps1`.
 - `extension "vector" is not available` → `docker compose up -d --build db`.
 - Le premier démarrage de `ml-api` télécharge e5-large (~2,2 Go, jusqu'à 5 min).
@@ -105,7 +105,7 @@ Règles business communes : étiquettes `[FAIT]` / `[ESTIMATION]` / `[HYPOTHÈSE
 ## Skills du projet (`.claude/skills/`, appelables en `/nom`)
 
 - `/livrer-tache` : une tâche = une branche = une PR, de bout en bout.
-- `/nouvelle-migration` : migration SQL numérotée, idempotente, testée deux fois.
+- `/nouvelle-migration` : migration SQL numérotée, idempotente, testée sur une base neuve.
 - `/point-hebdo` : bilan de la semaine depuis git et les PR, entrées pour le journal du cockpit.
 - `/evaluer-agent-ia` : évaluation chiffrée de l'agent sur ~20 conversations FR/darija.
 - `autoplus-brand-voice` : ton et règles de tout texte destiné aux utilisateurs.

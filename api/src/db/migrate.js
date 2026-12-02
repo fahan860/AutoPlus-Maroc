@@ -15,8 +15,10 @@
 //
 // Usage en ligne de commande (depuis api/) :
 //   node src/db/migrate.js                      applique les migrations en attente
-//   node src/db/migrate.js --baseline <fichier> enregistre <fichier> et tous ceux qui le
-//                                               precedent comme appliques, sans les executer
+//   node src/db/migrate.js --baseline 009_agent_conversations.sql
+//                                               enregistre 001..009 comme appliquees, sans les
+//                                               executer (aucune autre valeur acceptee) ; refuse
+//                                               si un element temoin manque en base
 
 const fs = require('fs');
 const path = require('path');
@@ -27,6 +29,34 @@ const MIGRATION_LOCK_KEY = 727001;
 // Table creee par la premiere migration : sa presence sans aucune migration enregistree
 // signale une base migree a la main.
 const TABLE_TEMOIN = 'public.garages';
+
+// Derniere migration appliquee a la main : seule valeur acceptee par --baseline. S'arreter avant
+// ferait rejouer 006 par le runner (tous les e-mails passeraient en « verifie »).
+const BASELINE = '009_agent_conversations.sql';
+const COMMANDE = 'docker compose run --rm --no-deps api node src/db/migrate.js';
+
+// Elements temoins : ce que chaque migration cree, pour verifier une base migree a la main avant
+// de l'enregistrer (pas tout le schema). 010 et suivantes ne passent que par le runner.
+const table = (t) => `to_regclass('public.${t}') IS NOT NULL`;
+const colonne = (t, c, plus = '') =>
+  `EXISTS (SELECT 1 FROM information_schema.columns WHERE table_schema = 'public'
+     AND table_name = '${t}' AND column_name = '${c}' ${plus})`;
+const TEMOINS = {
+  '001_create_garages.sql': table('garages'),
+  '002_create_core_tables.sql': ['users', 'vehicles', 'interventions', 'reviews', 'events'].map(table).join(' AND '),
+  '003_add_role_workflow.sql': `${colonne('users', 'garage_statut')} AND ${colonne('users', 'actif')}`,
+  '004_email_required.sql': colonne('users', 'email', "AND is_nullable = 'NO'"),
+  '005_encrypt_pii.sql': `${colonne('users', 'telephone_hash')} AND ${colonne('users', 'email_hash')}`,
+  '006_verification_and_profile_fields.sql': `${colonne('users', 'email_verifie')} AND ${colonne('garages', 'horaires')}`,
+  '007_garage_specialites.sql': `${colonne('garages', 'specialites')} AND ${colonne('garages', 'specialites_source')}`,
+  '008_moderation_avis.sql': `${colonne('reviews', 'moderation_statut')} AND ${colonne('garages', 'nb_avis_externe')}`,
+  '009_agent_conversations.sql': table('agent_conversations'),
+};
+
+// Certaines erreurs reseau de pg (AggregateError) ont un message vide : on affiche alors leur code.
+function messageErreur(err) {
+  return err.message || err.code || String(err);
+}
 
 function log(message) {
   console.log(`[migrate] ${message}`);
@@ -78,7 +108,7 @@ async function migrate(pool) {
       if (rows[0].existe) {
         throw new Error(
           'base deja migree a la main (schema_migrations vide, table garages presente). ' +
-            'Enregistrer l\'existant une fois : node src/db/migrate.js --baseline 009_agent_conversations.sql'
+            `Enregistrer l'existant une fois : ${COMMANDE} --baseline ${BASELINE}`
         );
       }
     }
@@ -99,7 +129,7 @@ async function migrate(pool) {
         await client.query('COMMIT');
       } catch (err) {
         await client.query('ROLLBACK').catch(() => {});
-        throw new Error(`echec de ${file} : ${err.message}`);
+        throw new Error(`echec de ${file} : ${messageErreur(err)}`);
       }
       log(`applique : ${file}`);
       applied.push(file);
@@ -110,15 +140,30 @@ async function migrate(pool) {
 }
 
 async function baseline(pool, upTo) {
-  const files = listMigrationFiles();
-  if (!files.includes(upTo)) {
-    throw new Error(`fichier inconnu pour --baseline : ${upTo}`);
+  if (upTo !== BASELINE) {
+    throw new Error(`--baseline n'accepte que ${BASELINE} (recu : ${upTo || 'rien'})`);
   }
+  const cibles = Object.keys(TEMOINS);
   return withLock(pool, async (client) => {
+    const done = await appliedSet(client);
+    const manquantes = [];
+    for (const file of cibles.filter((f) => !done.has(f))) {
+      const { rows } = await client.query(`SELECT (${TEMOINS[file]}) AS present`);
+      if (!rows[0].present) manquantes.push(file);
+    }
+    if (manquantes.includes('001_create_garages.sql')) {
+      throw new Error(`base vide (table garages absente), rien a enregistrer. Lancer : ${COMMANDE}`);
+    }
+    if (manquantes.length) {
+      throw new Error(
+        `base incomplete, pas appliquee(s) : ${manquantes.join(', ')}. Rien n'a ete enregistre. ` +
+          'Voir README, section Migrations (base incomplete).'
+      );
+    }
     const recorded = [];
     await client.query('BEGIN');
     try {
-      for (const file of files.filter((f) => f <= upTo)) {
+      for (const file of cibles) {
         const { rowCount } = await client.query(
           'INSERT INTO schema_migrations (filename) VALUES ($1) ON CONFLICT (filename) DO NOTHING',
           [file]
@@ -136,7 +181,7 @@ async function baseline(pool, upTo) {
   });
 }
 
-module.exports = { migrate, baseline, MIGRATION_LOCK_KEY };
+module.exports = { migrate, baseline, messageErreur, MIGRATION_LOCK_KEY };
 
 if (require.main === module) {
   require('dotenv').config();
@@ -147,7 +192,7 @@ if (require.main === module) {
   run
     .then(() => pool.end())
     .catch(async (err) => {
-      console.error(`[migrate] ERREUR : ${err.message}`);
+      console.error(`[migrate] ERREUR : ${messageErreur(err)}`);
       await pool.end().catch(() => {});
       process.exit(1);
     });
