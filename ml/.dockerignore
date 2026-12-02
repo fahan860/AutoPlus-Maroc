@@ -8,3 +8,16 @@ mlflow.db
 **/__pycache__/
 **/*.pem
 service/tests/
+# Secrets : jamais dans une image Docker
+**/.env
+**/.env.*
+!**/.env.example
+# Fichiers locaux inutiles a l'image
+**/.git
+**/node_modules
+**/venv
+**/.venv
+**/*.dump
+**/*.log
+**/logs
+**/*.parquet

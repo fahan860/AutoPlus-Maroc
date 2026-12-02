@@ -1,0 +1,15 @@
+# Contexte de build de l'API : api/
+# Secrets : jamais dans une image Docker
+**/.env
+**/.env.*
+!**/.env.example
+# Fichiers locaux inutiles a l'image
+**/.git
+**/node_modules
+**/__pycache__
+**/venv
+**/.venv
+**/*.dump
+**/*.log
+**/logs
+**/*.parquet
