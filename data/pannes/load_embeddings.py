@@ -1,7 +1,8 @@
 """
 Semaine 4 du stage — charge pannes_seed.json, genere les embeddings
 (sentence-transformers, intfloat/multilingual-e5-large, 1024 dims) et
-upsert dans base_pannes (par code). A executer apres schema.sql.
+upsert dans base_pannes (par code) ;
+les tables viennent de la migration 010 (api/migrations/010_agent_ia_tables.sql).
 
 Usage : python data/pannes/load_embeddings.py
 Necessite DATABASE_URL dans l'environnement (voir api/.env).

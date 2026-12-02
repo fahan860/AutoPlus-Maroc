@@ -93,7 +93,7 @@ planning de stage (voir [`docs/autoplus_planning_stage.html`](docs/autoplus_plan
   fiable, 967/3071 reliés). Ce chantier est mené en parallèle du cadrage plus large de l'Agent IA (`/ai`,
   Phase 0-2 : `V1_SCOPE.md`, `KB_SCHEMA.md`, premier corpus `kb_corpus_v1.csv`) — les deux bases restent
   à faire converger.
-- **Agent IA — base de données de la Knowledge Base (Phases 3-6)** : `ai/db/schema.sql` crée
+- **Agent IA — base de données de la Knowledge Base (Phases 3-6)** : `api/migrations/010_agent_ia_tables.sql` crée
   `kb_documents` (1 ligne par entrée du corpus, champs conformes à `KB_SCHEMA.md`) et `kb_chunks`
   (texte + embedding, index HNSW). `ai/scripts/load_kb_corpus.py` charge `kb_corpus_v1.csv`
   (22 entrées validées), génère les embeddings et les upsert. `ai/scripts/query_kb.py` implémente le
@@ -161,7 +161,7 @@ powershell -ExecutionPolicy Bypass -File .\lancer-tlf.ps1
 1. `git pull`, puis `docker compose up -d --build` (base PostGIS + **pgvector**, voir `db/Dockerfile`)
 2. Migrations `api/migrations/*.sql` (runner `api/src/db/migrate.js`, voir « Migrations »)
 3. Import des garages (`data/scraping/garages_clean.csv`)
-4. `activer-ia.ps1` : tables `base_pannes` / `kb_documents` / `kb_chunks`, embeddings des pannes,
+4. `activer-ia.ps1` : données des tables `base_pannes` / `kb_documents` / `kb_chunks`, embeddings des pannes,
    spécialités des garages, corpus de la Knowledge Base (exécutés dans le conteneur `ml-api`,
    rien à installer en local), clé Groq demandée et enregistrée dans `api/.env`, redémarrage de `ml-api`
 5. `npx expo start` : scanner le QR code avec Expo Go
@@ -202,7 +202,7 @@ le schéma**. En cas de doute, comparer avec une base neuve avant de la lancer. 
 
 **Base incomplète** : la commande nomme les migrations manquantes et n'enregistre rien. Ne rien ajouter à la main sans relire ces fichiers : 006 et 008 modifient aussi des données. Sauvegarder la base, puis demander à la responsable du projet.
 
-Les tables de l'agent IA ne sont pas dans les migrations : c'est `activer-ia.ps1` qui les crée.
+Les tables de l'agent IA sont créées par la migration 010 ; `activer-ia.ps1` charge leurs données.
 
 Importer les garages (sinon l'écran Garages est vide) :
 
@@ -214,7 +214,7 @@ node scripts/import_garages_csv.js ../data/scraping/garages_clean.csv
 cd ..
 ```
 
-Données de l'IA (recommandation « Trouver un garage » + Assistant) : tables pgvector, 50 pannes,
+Données de l'IA (recommandation « Trouver un garage » + Assistant) : 50 pannes,
 spécialités des garages, base de connaissance, clé Groq dans **`api/.env`** (c'est ce fichier que
 lit `ml-api`, pas le `.env` racine). Le plus simple est le script, qui fait tout dans le conteneur
 `ml-api` (rien à installer en local) :

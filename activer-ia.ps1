@@ -32,13 +32,13 @@ if ("$collation".Trim() -eq "t") {
   Psql "ALTER DATABASE autoplus REFRESH COLLATION VERSION;" | Out-Null
 }
 
-# 2. Tables base_pannes, kb_documents, kb_chunks
-Step "Creation des tables IA"
-foreach ($f in @("data\pannes\schema.sql", "ai\db\schema.sql")) {
-  Write-Host "  - $f"
-  Get-Content $f -Raw | docker exec -i autoplus-db psql -q -U autoplus -d autoplus -v ON_ERROR_STOP=1 | Out-Null
-  if ($LASTEXITCODE -ne 0) { Fail "$f en erreur." }
+# 2. Tables base_pannes, kb_documents, kb_chunks (creees par la migration 010)
+Step "Verification des tables IA"
+foreach ($t in @("base_pannes", "kb_documents", "kb_chunks")) {
+  $existe = Psql "SELECT to_regclass('public.$t') IS NOT NULL"
+  if ("$existe".Trim() -ne "t") { Fail "Table $t absente : applique les migrations (docker compose run --rm --no-deps api node src/db/migrate.js), puis relance ce script. En cas d'erreur : README, section Migrations." }
 }
+Write-Host "  Tables presentes." -ForegroundColor Green
 
 # 3. Cle LLM pour l'Assistant (lue par ml-api dans api\.env)
 Step "Cle LLM de l'Assistant"
