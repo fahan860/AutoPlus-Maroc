@@ -23,7 +23,7 @@
 
 > Pour les automobilistes de Casablanca qui ont peur de tomber sur le mauvais garage, AUTO+ est l'application qui trouve des garages de quartier notés près de chez eux et explique leur panne en darija. Contrairement à Google Maps ou au bouche-à-oreille, AUTO+ modère les avis, montre d'où vient chaque information et permet de demander un RDV sans appeler.
 
-Statut : `[HYPOTHÈSE]`. L'UVP « Explique ta panne en darija, trouve le bon garage près de chez toi » reste à tester (EXP-03, `10_kpi_experiences.md`).
+Statut : `[HYPOTHÈSE]`. L'UVP « Explique ta panne en darija, trouve le bon garage près de chez toi » reste à tester (EXP-03, `docs/business/10_kpi_experiences.md`).
 
 ## 4. Publics
 

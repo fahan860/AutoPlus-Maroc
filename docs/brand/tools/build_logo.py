@@ -7,9 +7,12 @@ Police requise (non versionnée, voir .gitignore) : Bricolage Grotesque, licence
 2. Dans l'archive, prendre la police variable (BricolageGrotesque-VariableFont_opsz,wdth,wght.ttf
    sur Google Fonts, BricolageGrotesque[opsz,wdth,wght].ttf sur GitHub) et OFL.txt.
 3. Créer l'instance statique opsz 96 / wght 800 attendue par ce script, dans docs/brand/tools/ :
-     python -m fontTools.varLib.instancer <police variable>.ttf opsz=96 wght=800 wdth=100 -o bricolage-800-opsz96.ttf
-   et copier OFL.txt sous le nom OFL-Bricolage-Grotesque.txt.
+     python -m fontTools.varLib.instancer "<police variable>.ttf" opsz=96 wght=800 wdth=100 -o bricolage-800-opsz96.ttf
+   Garder les guillemets autour du nom de la police variable : il contient des virgules
+   (PowerShell le couperait) et parfois des crochets.
+   Copier ensuite OFL.txt sous le nom OFL-Bricolage-Grotesque.txt.
 4. Lancer depuis docs/brand/tools/ : python build_logo.py
+Les fichiers de police déposés dans docs/brand/tools/ (*.ttf, *.otf, *.zip, OFL*.txt) sont ignorés par Git.
 Dépendances : fonttools, skia-pathops, uharfbuzz, cairosvg."""
 import os
 import pathops
@@ -195,7 +198,8 @@ def android_foreground():
 
 
 def write(name, svg):
-    open(f"{OUT}/svg/{name}.svg", "w").write(svg)
+    with open(f"{OUT}/svg/{name}.svg", "w", encoding="utf-8", newline="\n") as f:
+        f.write(svg)
 
 
 def png(svg, path, width):
@@ -224,7 +228,8 @@ ICONS = {
     "favicon-16": (icon(VERT, CHAUX, None, rx=24), 16),
 }
 for n, (svg, w) in ICONS.items():
-    open(f"{OUT}/app-icon/{n}.svg", "w").write(svg)
+    with open(f"{OUT}/app-icon/{n}.svg", "w", encoding="utf-8", newline="\n") as f:
+        f.write(svg)
     png(svg, f"{OUT}/app-icon/{n}.png", w)
 
 print(len(files), "logos +", len(ICONS), "icônes")

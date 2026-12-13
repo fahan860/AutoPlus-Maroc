@@ -94,7 +94,8 @@ dtcg = {
     "breakpoint": {k: dt(f"{v}px", "dimension") for k, v in breakpoint.items()},
     "motion": {k: dt(f"{v}ms" if isinstance(v, int) else v, "duration" if isinstance(v, int) else "cubicBezier") for k, v in motion.items()},
 }
-json.dump(dtcg, open(f"{OUT}/tokens.json", "w"), ensure_ascii=False, indent=2)
+with open(f"{OUT}/tokens.json", "w", encoding="utf-8", newline="\n") as f:
+    json.dump(dtcg, f, ensure_ascii=False, indent=2)
 
 # ---- tokens.css
 def kebab(s):
@@ -131,7 +132,8 @@ css.append("}")
 for k, v in typescale.items():
     fam = {"display": "var(--ap-font-display)", "body": "var(--ap-font-body)", "mono": "var(--ap-font-mono)"}[v["family"]]
     css.append(f".ap-text-{kebab(k)} {{ font-family: {fam}; font-weight: {v['weight']}; font-size: {v['size']}px; line-height: {v['lineHeight']}px; letter-spacing: {v['letterSpacing']}px; }}")
-open(f"{OUT}/tokens.css", "w").write("\n".join(css) + "\n")
+with open(f"{OUT}/tokens.css", "w", encoding="utf-8", newline="\n") as f:
+    f.write("\n".join(css) + "\n")
 
 # ---- tokens.js (React Native / Expo)
 def rn_type(v):
@@ -165,5 +167,6 @@ export const motion = {json.dumps(motion, indent=2)};
 
 export default {{ palette, colors, colorsDark, fonts, type, space, radius, shadow, size, motion }};
 """
-open(f"{OUT}/tokens.js", "w").write(js)
+with open(f"{OUT}/tokens.js", "w", encoding="utf-8", newline="\n") as f:
+    f.write(js)
 print("ok")

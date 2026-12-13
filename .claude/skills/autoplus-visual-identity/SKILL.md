@@ -113,7 +113,8 @@ Règles :
 
 ## 9. Écrans de référence
 
-Maquettes 01 à 10 (canvas « AUTO+ — identité visuelle ») et `docs/brand/ui_guidelines.md` : onboarding (proposé), accueil, recherche, fiche garage, demande de RDV, assistant ; tableau de bord garagiste, gestion des RDV, profil pro, statistiques (proposé).
+Maquettes 01 à 10 : canvas hors dépôt (« AUTO+ — identité visuelle ») ; captures dans `docs/brand/AUTOplus_Brand_Book.pdf`.
+Règles d'écran : voir `docs/brand/ui_guidelines.md` (onboarding (proposé), accueil, recherche, fiche garage, demande de RDV, assistant ; tableau de bord garagiste, gestion des RDV, profil pro, statistiques (proposé)).
 - Accueil : titre darija « Salam ! Tomobil dyalek fiha mochkil ? », carte assistant verte avec le seul bouton safran.
 - Fiche garage : bloc FICHE TRANSPARENTE (Adresse, Horaires, Spécialités, Prix indicatifs « bientôt », Source), barre fixe Appeler + Demander un RDV.
 - Espace garagiste : même système, vouvoiement en français, compteurs en Plex Mono.
@@ -131,7 +132,7 @@ Maquettes 01 à 10 (canvas « AUTO+ — identité visuelle ») et `docs/brand/ui
 ## 11. Code
 
 - Tokens : `docs/brand/tokens/tokens.js` → `mobile/src/theme/tokens.js` ; web : `tokens.css` (variables `--ap-*`). Ne jamais coder une couleur en dur dans un composant.
-- Régénérer : `cd docs/brand/tools && python build_tokens.py && python build_logo.py`.
+- Régénérer (PowerShell) : `cd docs/brand/tools; python build_tokens.py; python build_logo.py`. La police n'est pas versionnée : l'installer d'abord (en-tête de `build_logo.py`).
 - Une intégration visuelle = une branche = une PR, revue `code-reviewer`, diff relu avant fusion.
 
 ## 12. Contrôle avant de livrer un visuel
