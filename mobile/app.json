@@ -1,6 +1,6 @@
 {
   "expo": {
-    "name": "mobile",
+    "name": "AUTO+",
     "slug": "mobile",
     "version": "1.0.0",
     "orientation": "portrait",
@@ -11,10 +11,8 @@
     },
     "android": {
       "adaptiveIcon": {
-        "backgroundColor": "#E6F4FE",
         "foregroundImage": "./assets/android-icon-foreground.png",
-        "backgroundImage": "./assets/android-icon-background.png",
-        "monochromeImage": "./assets/android-icon-monochrome.png"
+        "backgroundColor": "#0F5B4C"
       },
       "config": {
         "googleMaps": {
@@ -33,7 +31,17 @@
           "locationWhenInUsePermission": "AUTO+ utilise votre position pour trouver les garages les plus proches de vous."
         }
       ],
-      "expo-status-bar"
+      "expo-status-bar",
+      [
+        "expo-splash-screen",
+        {
+          "image": "./assets/splash-logo.png",
+          "imageWidth": 200,
+          "resizeMode": "contain",
+          "backgroundColor": "#0F5B4C"
+        }
+      ],
+      "expo-font"
     ],
     "extra": {}
   }
