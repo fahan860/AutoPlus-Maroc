@@ -108,6 +108,7 @@ Règles business communes : étiquettes `[FAIT]` / `[ESTIMATION]` / `[HYPOTHÈSE
 - `/point-hebdo` : bilan de la semaine depuis git et les PR, entrées pour le journal du cockpit.
 - `/evaluer-agent-ia` : évaluation chiffrée de l'agent sur ~20 conversations FR/darija.
 - `autoplus-brand-voice` : ton et règles de tout texte destiné aux utilisateurs.
+- `autoplus-visual-identity` : identité visuelle officielle (couleurs, logo, typographie, composants), complémentaire de `autoplus-brand-voice`.
 
 ### Skills business
 

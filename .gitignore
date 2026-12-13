@@ -49,3 +49,10 @@ ml/data/simulated/
 # - listes d'ateliers pour les interviews : numéros de téléphone des mécaniciens
 docs/marche/*.pdf
 docs/terrain/
+
+# Police tierce (SIL OFL) utilisée par docs/brand/tools/build_logo.py : à télécharger en local
+# (voir le début de build_logo.py), jamais versionnée : ni l'archive, ni la police variable, ni l'instance
+docs/brand/tools/*.ttf
+docs/brand/tools/*.otf
+docs/brand/tools/*.zip
+docs/brand/tools/OFL*.txt
