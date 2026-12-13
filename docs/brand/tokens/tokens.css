@@ -1,0 +1,125 @@
+/* AUTO+ design tokens v1.0 — généré par build_tokens.py, ne pas modifier à la main. */
+@import url('https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,700..800&family=Inter:wght@400;500;600;700&family=IBM+Plex+Mono:wght@500;600&display=swap');
+:root {
+  --ap-vert-50: #E8F2EE;
+  --ap-vert-100: #CFE4DB;
+  --ap-vert-300: #7FB3A0;
+  --ap-vert-500: #1F7A65;
+  --ap-vert-700: #0F5B4C;
+  --ap-vert-900: #093A31;
+  --ap-safran-100: #FDEFC8;
+  --ap-safran-300: #F8CC5C;
+  --ap-safran-500: #F2A900;
+  --ap-safran-700: #8A5F00;
+  --ap-terre-100: #F5E2DC;
+  --ap-terre-500: #C4553A;
+  --ap-terre-700: #9A3F2A;
+  --ap-blanc: #FFFFFF;
+  --ap-chaux: #F6F1E7;
+  --ap-sable: #E7DCC8;
+  --ap-sable-fort: #CFC2A8;
+  --ap-pierre: #5C6662;
+  --ap-encre: #18211E;
+  --ap-color-primary: #0F5B4C;
+  --ap-color-primary-pressed: #093A31;
+  --ap-color-on-primary: #FFFFFF;
+  --ap-color-secondary: #C4553A;
+  --ap-color-on-secondary: #FFFFFF;
+  --ap-color-accent: #F2A900;
+  --ap-color-accent-pressed: #D99700;
+  --ap-color-on-accent: #18211E;
+  --ap-color-background: #F6F1E7;
+  --ap-color-surface: #FFFFFF;
+  --ap-color-surface-muted: #EFE9DD;
+  --ap-color-text-primary: #18211E;
+  --ap-color-text-secondary: #5C6662;
+  --ap-color-text-disabled: #8C938F;
+  --ap-color-text-on-dark: #F6F1E7;
+  --ap-color-border: #E7DCC8;
+  --ap-color-border-strong: #CFC2A8;
+  --ap-color-focus: #F8CC5C;
+  --ap-color-success: #1E7A4F;
+  --ap-color-success-bg: #E1F2E8;
+  --ap-color-warning: #8A5F00;
+  --ap-color-warning-bg: #FDEFC8;
+  --ap-color-error: #B3261E;
+  --ap-color-error-bg: #FBE4E2;
+  --ap-color-info: #1F5FAD;
+  --ap-color-info-bg: #E3EDF9;
+  --ap-color-selected-bg: #E8F2EE;
+  --ap-color-disabled-bg: #E9E3D6;
+  --ap-color-scrim: rgba(9,58,49,0.32);
+  --ap-font-display: 'Bricolage Grotesque', system-ui, sans-serif;
+  --ap-font-body: 'Inter', system-ui, sans-serif;
+  --ap-font-mono: 'IBM Plex Mono', ui-monospace, monospace;
+  --ap-space-0: 0px;
+  --ap-space-1: 4px;
+  --ap-space-2: 8px;
+  --ap-space-3: 12px;
+  --ap-space-4: 16px;
+  --ap-space-5: 20px;
+  --ap-space-6: 24px;
+  --ap-space-8: 32px;
+  --ap-space-12: 48px;
+  --ap-radius-xs: 6px;
+  --ap-radius-sm: 10px;
+  --ap-radius-md: 14px;
+  --ap-radius-lg: 20px;
+  --ap-radius-xl: 28px;
+  --ap-radius-full: 999px;
+  --ap-shadow-card: 0 1px 2px rgba(24,33,30,0.06), 0 4px 12px rgba(24,33,30,0.06);
+  --ap-shadow-sheet: 0 12px 32px rgba(24,33,30,0.16);
+  --ap-size-touch-min: 48px;
+  --ap-size-button-height: 48px;
+  --ap-size-input-height: 48px;
+  --ap-size-chip-height: 36px;
+  --ap-size-icon-sm: 16px;
+  --ap-size-icon: 24px;
+  --ap-size-icon-lg: 32px;
+  --ap-size-tab-bar: 64px;
+  --ap-size-screen-margin: 20px;
+  --ap-motion-fast: 120ms; --ap-motion-base: 200ms; --ap-motion-slow: 320ms; --ap-easing: cubic-bezier(0.2, 0, 0, 1);
+}
+/* Mode sombre : proposé, à activer seulement après validation. */
+[data-theme='dark'] {
+  --ap-color-primary: #7FB3A0;
+  --ap-color-primary-pressed: #CFE4DB;
+  --ap-color-on-primary: #093A31;
+  --ap-color-secondary: #E08A72;
+  --ap-color-on-secondary: #18211E;
+  --ap-color-accent: #F2A900;
+  --ap-color-accent-pressed: #F8CC5C;
+  --ap-color-on-accent: #18211E;
+  --ap-color-background: #111816;
+  --ap-color-surface: #18211E;
+  --ap-color-surface-muted: #222C29;
+  --ap-color-text-primary: #F6F1E7;
+  --ap-color-text-secondary: #B5BDB9;
+  --ap-color-text-disabled: #6E7773;
+  --ap-color-text-on-dark: #F6F1E7;
+  --ap-color-border: #2E3935;
+  --ap-color-border-strong: #46524D;
+  --ap-color-focus: #F8CC5C;
+  --ap-color-success: #5CC48C;
+  --ap-color-success-bg: #16301F;
+  --ap-color-warning: #F8CC5C;
+  --ap-color-warning-bg: #33270A;
+  --ap-color-error: #F08A82;
+  --ap-color-error-bg: #3A1714;
+  --ap-color-info: #8DB6EA;
+  --ap-color-info-bg: #14243A;
+  --ap-color-selected-bg: #1D3A32;
+  --ap-color-disabled-bg: #2A3330;
+  --ap-color-scrim: rgba(0,0,0,0.5);
+}
+.ap-text-display { font-family: var(--ap-font-display); font-weight: 800; font-size: 40px; line-height: 44px; letter-spacing: -0.8px; }
+.ap-text-title1 { font-family: var(--ap-font-display); font-weight: 800; font-size: 28px; line-height: 32px; letter-spacing: -0.4px; }
+.ap-text-title2 { font-family: var(--ap-font-display); font-weight: 700; font-size: 20px; line-height: 26px; letter-spacing: 0px; }
+.ap-text-title3 { font-family: var(--ap-font-body); font-weight: 700; font-size: 17px; line-height: 22px; letter-spacing: 0px; }
+.ap-text-body-large { font-family: var(--ap-font-body); font-weight: 400; font-size: 17px; line-height: 26px; letter-spacing: 0px; }
+.ap-text-body { font-family: var(--ap-font-body); font-weight: 400; font-size: 15px; line-height: 22px; letter-spacing: 0px; }
+.ap-text-label { font-family: var(--ap-font-body); font-weight: 600; font-size: 13px; line-height: 18px; letter-spacing: 0px; }
+.ap-text-caption { font-family: var(--ap-font-body); font-weight: 400; font-size: 12px; line-height: 16px; letter-spacing: 0px; }
+.ap-text-button { font-family: var(--ap-font-body); font-weight: 600; font-size: 15px; line-height: 20px; letter-spacing: 0px; }
+.ap-text-data { font-family: var(--ap-font-mono); font-weight: 500; font-size: 14px; line-height: 20px; letter-spacing: 0px; }
+.ap-text-data-small { font-family: var(--ap-font-mono); font-weight: 500; font-size: 12px; line-height: 16px; letter-spacing: 0px; }

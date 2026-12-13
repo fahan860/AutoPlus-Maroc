@@ -49,3 +49,8 @@ ml/data/simulated/
 # - listes d'ateliers pour les interviews : numéros de téléphone des mécaniciens
 docs/marche/*.pdf
 docs/terrain/
+
+# Police tierce (SIL OFL) utilisée par docs/brand/tools/build_logo.py : à télécharger en local
+# (voir le début de build_logo.py), jamais versionnée
+docs/brand/tools/bricolage-800-opsz96.ttf
+docs/brand/tools/OFL-Bricolage-Grotesque.txt
