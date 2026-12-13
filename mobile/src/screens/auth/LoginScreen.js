@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { View, Text, StyleSheet, KeyboardAvoidingView, Platform, ScrollView } from 'react-native';
+import { View, Text, Image, StyleSheet, KeyboardAvoidingView, Platform, ScrollView } from 'react-native';
 import { useAuth, extractErrorMessage } from '../../context/AuthContext';
 import FormInput from '../../components/FormInput';
 import PrimaryButton from '../../components/PrimaryButton';
@@ -34,7 +34,14 @@ export default function LoginScreen({ navigation }) {
       behavior={Platform.OS === 'ios' ? 'padding' : undefined}
     >
       <ScrollView contentContainerStyle={styles.container} keyboardShouldPersistTaps="handled">
-        <Text style={styles.title}>AUTO+</Text>
+        <Image
+          source={require('../../../assets/logo-horizontal.png')}
+          style={styles.logo}
+          resizeMode="contain"
+          accessible
+          accessibilityRole="image"
+          accessibilityLabel="AUTO+"
+        />
         <Text style={styles.subtitle}>Connectez-vous pour trouver un garage pres de chez vous</Text>
 
         <FormInput
@@ -69,7 +76,8 @@ export default function LoginScreen({ navigation }) {
 const styles = StyleSheet.create({
   flex: { flex: 1, backgroundColor: colors.background },
   container: { flexGrow: 1, justifyContent: 'center', padding: 24 },
-  title: { fontSize: 34, fontWeight: '800', color: colors.primary, textAlign: 'center' },
+  // Logo officiel (docs/brand/assets/logo/png/autoplus-horizontal-principal.png, 1600 × 463).
+  logo: { width: 220, height: 220 * (463 / 1600), alignSelf: 'center' },
   subtitle: { fontSize: 15, color: colors.textMuted, textAlign: 'center', marginTop: 8, marginBottom: 32 },
   error: { color: colors.danger, marginBottom: 14, textAlign: 'center' },
 });
