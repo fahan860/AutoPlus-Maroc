@@ -23,7 +23,7 @@ décembre 2026. Pilote limité à Casablanca : les 123 garages en base y sont to
 | `ml/src/model_b` | Recommandation de garages | e5-large + score spécialité/distance/note |
 | `ml/src/model_c` | Détection de faux avis | gradient boosting + règle métier |
 | `ml/src/agent` | Agent IA de diagnostic (RAG) | pgvector + LLM (Groq en test, Mistral prévu) |
-| `mobile/` | App mobile | Expo SDK 57, React Native, React Navigation |
+| `mobile/` | App mobile | Expo SDK 58, React Native, React Navigation |
 | `data/` | Scraping garages, pipeline events Redis → Parquet (`data/events/`, non versionné), base de pannes | Python |
 | `ai/` | Cadrage et corpus de la base de connaissance de l'agent | — |
 | `docs/` | Dossier startup, BMC, guides d'interview, planning, rapports ; `cahier-des-charges/`, `marche/` (CSV et notes, PDF en local), `diagrammes/`, `terrain/` (local uniquement : contient des numéros) | — |
